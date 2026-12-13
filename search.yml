@@ -1,0 +1,22 @@
+name: Search Jeopardy clues
+on:
+  workflow_dispatch:
+    inputs:
+      term:
+        description: "Word or phrase (leave blank for the Jehovah's Witness search)"
+        required: false
+permissions:
+  contents: read
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone --depth 1 https://github.com/jwolle1/jeopardy_clue_dataset.git "$RUNNER_TEMP/data"
+      - env:
+          SEARCH_TERM: ${{ inputs.term }}
+        run: python3 search.py "$RUNNER_TEMP/data" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: results.csv
